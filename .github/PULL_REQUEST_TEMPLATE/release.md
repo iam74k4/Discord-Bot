@@ -28,7 +28,7 @@
 
 - [ ] staging で主要な変更を確認した（テストサーバー）
 - [ ] staging のデプロイログに想定外の `Config:` 警告・エラーがない
-- [ ] `package.json` の `version` を上げた
+- [ ] `package.json` の `version` が今回出す版になっている（`scripts/version.sh files`。番号は飛ばさない）
 - [ ] 新しい環境変数を Railway の **production** 環境に設定した（なければ不要）
 - [ ] 特権 Intent の追加があれば本番アプリで有効化した（なければ不要）
 - [ ] CI（Lint, Type Check, Test & Build）が緑
@@ -37,7 +37,8 @@
 
 - [ ] Railway production のデプロイログに `Bot is ready!` が出た
 - [ ] アラート用チャンネルに異常通知が来ていない
-- [ ] `main` のマージコミットにタグを付けて push した（`git tag vX.Y.Z && git push origin vX.Y.Z`）
+- [ ] `main` のマージコミットにタグを打った（`scripts/version.sh check` → `scripts/version.sh tag`）
+- [ ] `develop` の `version` を次の版に上げた
 
 ### ロールバック方針
 
