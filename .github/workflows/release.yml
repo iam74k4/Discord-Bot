@@ -1,12 +1,19 @@
 name: Release
 
-# A release is a version tag on main, pushed with `scripts/version.sh tag`.
-# Production (Railway) deploys from main on its own; this only publishes the
-# GitHub Release for the version that went out.
+# auto-release.yml tags the merge from develop to main and starts this with the
+# tag. Production (Railway) deploys from main on its own; this only publishes
+# the GitHub Release for the version that went out.
 on:
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag to publish (vX.Y.Z)'
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -15,18 +22,21 @@ jobs:
   build-and-release:
     name: Build and Release
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.tag }}
           # version.sh needs every tag and the history of main.
           fetch-depth: 0
 
-      # The same check `scripts/version.sh tag` makes, so a tag pushed by hand
-      # cannot skip a number or disagree with package.json.
+      # The tag must be on main, be the next number, and match package.json.
       - name: Check the version tag
-        run: ./scripts/version.sh verify "$GITHUB_REF_NAME"
+        run: ./scripts/version.sh verify "$TAG"
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -51,8 +61,7 @@ jobs:
       - name: Extract version from tag
         id: version
         run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
         shell: bash
 
       - name: Run ESLint
@@ -82,7 +91,7 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ inputs.tag }}
           name: Release ${{ steps.version.outputs.version }}
           files: |
             discord-bot-${{ steps.version.outputs.version }}.tar.gz

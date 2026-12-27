@@ -31,13 +31,13 @@
 - [ ] `package.json` の `version` が今回出す版になっている（`scripts/version.sh files`。番号は飛ばさない）
 - [ ] 新しい環境変数を Railway の **production** 環境に設定した（なければ不要）
 - [ ] 特権 Intent の追加があれば本番アプリで有効化した（なければ不要）
-- [ ] CI（Lint, Type Check, Test & Build）が緑
+- [ ] CI（Lint, Type Check, Test & Build）と、出る版を確かめる `version` が緑
 
 ### マージ後
 
 - [ ] Railway production のデプロイログに `Bot is ready!` が出た
 - [ ] アラート用チャンネルに異常通知が来ていない
-- [ ] `main` のマージコミットにタグを打った（`scripts/version.sh check` → `scripts/version.sh tag`）
+- [ ] `main` のマージコミットにタグが打たれ、GitHub Release ができた（`auto-release.yml` → `release.yml`）
 - [ ] `develop` の `version` を次の版に上げた
 
 ### ロールバック方針

@@ -222,10 +222,9 @@ gitGraph
    history again as changes and conflicts.
 5. Railway deploys `main` to production after CI passes. Watch the deploy
    logs for `Bot is ready!`, and for no `Config:` warnings you did not expect.
-6. Tag the merge commit: `scripts/version.sh check`, then
-   `scripts/version.sh tag`. It tags the tip of `main` with the version in
-   `package.json`, and the Release workflow publishes the GitHub Release. A tag
-   is pushed once and never moved.
+6. The merge also starts `auto-release.yml`, which tags the merge commit with
+   the version in `package.json` and starts the Release workflow, which
+   publishes the GitHub Release. A tag is pushed once and never moved.
 7. Move `version` on `develop` to the next one right away
    (`npm version minor --no-git-tag-version`), so staging never runs under a
    number that is already out.
@@ -240,7 +239,8 @@ For a production bug that cannot wait for the next release:
 
 1. Branch `hotfix/<name>` from `main`, fix, open a pull request to `main`.
 2. Bump the patch version in the same pull request, merge it (squash is fine
-   here), let production deploy, then `scripts/version.sh tag`.
+   here), let production deploy, then `scripts/version.sh tag`. Only a merge from
+   `develop` is tagged automatically.
 3. Merge `main` back into `develop` with a pull request (a **merge commit**),
    so the fix is not lost - or reintroduced - by the next release.
 

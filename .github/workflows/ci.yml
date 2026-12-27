@@ -19,6 +19,7 @@ jobs:
   lint-and-build:
     name: Lint, Type Check, Test & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -71,6 +72,7 @@ jobs:
   docker-image:
     name: Docker Image
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository

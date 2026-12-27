@@ -2,7 +2,7 @@
 
 ## Railway (Recommended)
 
-Production should **not** auto-deploy from `develop`. Use **`main` only** for Railway production deploys, and create **version tags** (`v*`) after the `main` commit is ready so GitHub Releases match what was shipped.
+Production should **not** auto-deploy from `develop`. Use **`main` only** for Railway production deploys, where merging `develop` also creates the version tag (`v*`) and the GitHub Release that match what was shipped.
 
 This page sets up one environment. To run `develop` on a staging bot in your own test server next to production, follow [operations.md](operations.md) after it - that page also covers releases, hotfixes and rollbacks.
 
@@ -259,7 +259,7 @@ the channel later leaves such a join alone.
 
 1. In the service **Settings** → **Source**, keep the GitHub repository connected.
 2. Set the trigger branch to **`main`** so `develop` never deploys to production.
-3. Push the version tag with `scripts/version.sh tag` once the `main` commit is ready. The Release workflow builds and publishes GitHub Release artifacts, while Railway deployment continues to come from the `main` branch integration.
+3. Merging `develop` into `main` tags the version, and the Release workflow builds and publishes GitHub Release artifacts, while Railway deployment continues to come from the `main` branch integration.
 
 If you prefer manual production deploys, disconnect GitHub autodeploys and trigger Railway deployments manually from the Railway dashboard. In that mode, the Release workflow still creates artifacts but does not deploy anything by itself.
 
@@ -285,7 +285,7 @@ Railway’s “Wait for CI” expects a workflow that runs on `push` to `main` (
 
 - **GitHub Actions**: Lint, format-check, type-check (source and tests), tests with coverage floors, production dependency audit, build, and a production Docker image build with a native-module smoke test, on every pull request (any base branch) and on push to `main` and `develop`
 - **CodeQL**: JavaScript/TypeScript analysis on `main` / `develop` (plus weekly schedule); review alerts under **Security → Code scanning**
-- **Release**: `scripts/version.sh tag` pushes `vX.Y.Z` to create a GitHub Release with build artifacts; Railway deployment is intentionally handled outside the release workflow
+- **Release**: merging `develop` into `main` tags `vX.Y.Z` (`auto-release.yml`) and creates a GitHub Release with build artifacts (`release.yml`); Railway deployment is intentionally handled outside the release workflow
 - **Branch strategy**: `feature/*` and `fix/*` → `develop` (squash) → `main` through a release PR (merge commit); `hotfix/*` → `main`, then back into `develop`. Railway **staging** tracks `develop` and **production** tracks `main` only - see [operations.md](operations.md).
 - **Runtime**: CI, release and the production image run on the Node.js version in `.nvmrc` (`22.22.0`)
 - **Local parity**: Run `./scripts/validate.sh` before push — it mirrors CI checks including `npm audit --omit=dev --audit-level=high`
