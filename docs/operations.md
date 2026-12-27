@@ -210,7 +210,7 @@ gitGraph
 ### A release
 
 1. Open a pull request from `develop` to `main` with the release template:
-   `https://github.com/iam74k4/Discord-Bot/compare/main...develop?template=release.md`
+   `https://github.com/iam74k4/Tool-DiscordBot/compare/main...develop?template=release.md`
 2. Check that `version` in `package.json` on `develop` is the one you are about
    to release (`scripts/version.sh files`). It moves up by one step only -
    `v2.0.0` is followed by `v2.0.1`, `v2.1.0` or `v3.0.0`.
