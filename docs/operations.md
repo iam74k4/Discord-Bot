@@ -211,9 +211,9 @@ gitGraph
 
 1. Open a pull request from `develop` to `main` with the release template:
    `https://github.com/iam74k4/Discord-Bot/compare/main...develop?template=release.md`
-2. Bump `version` in `package.json` on `develop` first, following
-   [Semantic Versioning](https://semver.org/), so it matches the tag you will
-   push.
+2. Check that `version` in `package.json` on `develop` is the one you are about
+   to release (`scripts/version.sh files`). It moves up by one step only -
+   `v2.0.0` is followed by `v2.0.1`, `v2.1.0` or `v3.0.0`.
 3. Work through the template's checklist - it exists because the risky parts
    of a release (new migrations, new intents, new variables) are invisible in
    a diff of hundreds of files.
@@ -222,8 +222,13 @@ gitGraph
    history again as changes and conflicts.
 5. Railway deploys `main` to production after CI passes. Watch the deploy
    logs for `Bot is ready!`, and for no `Config:` warnings you did not expect.
-6. Tag the merge commit: `git tag v1.4.0 && git push origin v1.4.0`. The
-   Release workflow builds and publishes the GitHub Release.
+6. Tag the merge commit: `scripts/version.sh check`, then
+   `scripts/version.sh tag`. It tags the tip of `main` with the version in
+   `package.json`, and the Release workflow publishes the GitHub Release. A tag
+   is pushed once and never moved.
+7. Move `version` on `develop` to the next one right away
+   (`npm version minor --no-git-tag-version`), so staging never runs under a
+   number that is already out.
 
 Add any new environment variable to **both** Railway environments before the
 release reaches them; config validation stops a bot whose required variable
@@ -234,9 +239,19 @@ is missing or malformed at startup.
 For a production bug that cannot wait for the next release:
 
 1. Branch `hotfix/<name>` from `main`, fix, open a pull request to `main`.
-2. Merge it (squash is fine here), let production deploy, tag a patch version.
+2. Bump the patch version in the same pull request, merge it (squash is fine
+   here), let production deploy, then `scripts/version.sh tag`.
 3. Merge `main` back into `develop` with a pull request (a **merge commit**),
    so the fix is not lost - or reintroduced - by the next release.
+
+### Version rules
+
+The same rules hold in every repository, and `scripts/version.sh` - the same
+file everywhere - enforces them. What differs here is in `scripts/version.conf`.
+
+- A version is `X.Y.Z` and changes only for a release. Staging deploys do not
+  change it.
+- A tag is `v` plus that version, on `main`, in sequence, pushed once.
 
 ## Rolling back
 

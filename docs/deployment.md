@@ -259,7 +259,7 @@ the channel later leaves such a join alone.
 
 1. In the service **Settings** → **Source**, keep the GitHub repository connected.
 2. Set the trigger branch to **`main`** so `develop` never deploys to production.
-3. Push version tags (for example `v1.2.3`) only after the `main` commit is ready. The Release workflow builds and publishes GitHub Release artifacts, while Railway deployment continues to come from the `main` branch integration.
+3. Push the version tag with `scripts/version.sh tag` once the `main` commit is ready. The Release workflow builds and publishes GitHub Release artifacts, while Railway deployment continues to come from the `main` branch integration.
 
 If you prefer manual production deploys, disconnect GitHub autodeploys and trigger Railway deployments manually from the Railway dashboard. In that mode, the Release workflow still creates artifacts but does not deploy anything by itself.
 
@@ -285,7 +285,7 @@ Railway’s “Wait for CI” expects a workflow that runs on `push` to `main` (
 
 - **GitHub Actions**: Lint, format-check, type-check (source and tests), tests with coverage floors, production dependency audit, build, and a production Docker image build with a native-module smoke test, on every pull request (any base branch) and on push to `main` and `develop`
 - **CodeQL**: JavaScript/TypeScript analysis on `main` / `develop` (plus weekly schedule); review alerts under **Security → Code scanning**
-- **Release**: Push tag `v*` to create a GitHub Release with build artifacts; Railway deployment is intentionally handled outside the release workflow
+- **Release**: `scripts/version.sh tag` pushes `vX.Y.Z` to create a GitHub Release with build artifacts; Railway deployment is intentionally handled outside the release workflow
 - **Branch strategy**: `feature/*` and `fix/*` → `develop` (squash) → `main` through a release PR (merge commit); `hotfix/*` → `main`, then back into `develop`. Railway **staging** tracks `develop` and **production** tracks `main` only - see [operations.md](operations.md).
 - **Runtime**: CI, release and the production image run on the Node.js version in `.nvmrc` (`22.22.0`)
 - **Local parity**: Run `./scripts/validate.sh` before push — it mirrors CI checks including `npm audit --omit=dev --audit-level=high`

@@ -1,9 +1,12 @@
 name: Release
 
+# A release is a version tag on main, pushed with `scripts/version.sh tag`.
+# Production (Railway) deploys from main on its own; this only publishes the
+# GitHub Release for the version that went out.
 on:
   push:
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: write
@@ -16,6 +19,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # version.sh needs every tag and the history of main.
+          fetch-depth: 0
+
+      # The same check `scripts/version.sh tag` makes, so a tag pushed by hand
+      # cannot skip a number or disagree with package.json.
+      - name: Check the version tag
+        run: ./scripts/version.sh verify "$GITHUB_REF_NAME"
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
